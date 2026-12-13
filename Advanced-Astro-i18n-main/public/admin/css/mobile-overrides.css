@@ -1,0 +1,525 @@
+/* Admin Mobile Overrides
+ *
+ * Makes the Decap CMS admin UI usable on phones and small tablets. Decap's
+ * layout assumes a desktop viewport: fixed sidebar, fixed-width content
+ * column, side-by-side editor/preview panes, and dropdowns anchored to their
+ * trigger. These rules unwind those assumptions below 800px.
+ *
+ * Colours here come from the tokens declared in custom-styles.css and
+ * redeclared by dark.css, so every override works in both themes. Avoid
+ * literal colour values in this file.
+ *
+ * Selectors use [class*=...] because Decap ships emotion-hashed class names;
+ * the human-readable component name survives inside the hash.
+ *
+ * Every selector is also prefixed with `html`. That is not cosmetic: emotion
+ * injects Decap's styles into <head> at runtime, so they always come after
+ * this stylesheet in document order and win any specificity tie. A bare
+ * [class*=EditorContainer] scores the same (0,1,0) as Decap's own
+ * .css-hash-EditorContainer, so it loses the tie and overrides like min-width
+ * silently do nothing. The leading `html` adds a type selector (0,1,1) so
+ * these rules win without needing !important on every declaration. Keep it
+ * when adding rules here.
+ */
+
+/* Never let a wide element force horizontal scrolling of the whole page. */
+@media (max-width: 799px) {
+  html,
+  html body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Inputs below 16px cause iOS Safari to zoom the viewport on focus, which
+   * strands the user at the wrong scroll offset. */
+  html input:not([type="checkbox"]):not([type="radio"]),
+  html textarea,
+  html select,
+  html [role="textbox"] {
+    font-size: 16px;
+  }
+
+  /* --------------------------------------------------------- dropdowns */
+
+  /* Anchored dropdowns fall off-screen on narrow viewports, so present them
+   * as a bottom sheet instead: thumb-reachable and always fully visible. */
+  /* Centred with symmetric left/right insets rather than `margin: auto`.
+   * The margin approach is fragile: any later rule that sets a margin on the
+   * list (custom-styles.css sets `margin: 0` on the theme menu, and an ID
+   * selector outranks this one) silently kills the centring and the sheet
+   * slams against the left edge. Insets cannot be undone that way. */
+  html [class*=DropdownList] {
+    position: fixed;
+    min-width: 20%;
+    width: auto;
+    height: fit-content;
+    max-height: 60dvh;
+    overflow-y: auto;
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 1000;
+    padding-top: 14px;
+    background: var(--dropdownlist-bg);
+    border: 1px solid var(--dropdownlist-border);
+    border-radius: 12px;
+    box-shadow: var(--dropdownlist-shadow);
+  }
+
+  /* Drag-handle affordance, so the sheet reads as a sheet. */
+  html [class*=DropdownList]::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--dropdownlist-border);
+  }
+
+  html [class*=DropdownList] [role="menuitem"],
+  html [class*=DropdownList] [class*=dropdownItem] {
+    min-height: var(--touch-target);
+    display: flex;
+    align-items: center;
+  }
+
+  /* --------------------------------------------------------- modals */
+
+  html [class*=StyledModal] {
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  /* --------------------------------------------------------- app shell */
+
+  html [class*=AppHeaderContent],
+  html [class*=AppMainContainer] {
+    margin-right: 0;
+    margin-left: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  html [class*=AppHeaderContent] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* The actions group holds the theme switcher, "Quick add", the site link
+   * and the avatar. Left unconstrained it overflows the viewport on both
+   * sides, so let it wrap and shrink instead of forcing one row. */
+  html [class*=AppHeaderActions] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Deliberately width:auto, not 100%: the theme switcher adopts this same
+   * class from the native button, so stretching it blows out the row. */
+  html [class*=AppHeaderQuickNewButton] {
+    width: auto;
+    max-width: 100%;
+  }
+
+  /* The deploy URL is the least useful thing competing for this row. */
+  html [class*=AppHeaderSiteLink] {
+    display: none;
+  }
+
+  html [class*=AppHeaderButton] {
+    padding-left: 4px;
+    padding-right: 4px;
+    min-height: var(--touch-target);
+  }
+
+  /* Header nav labels crowd out the action buttons; keep the icons. */
+  html [class*=AppHeaderNavList] [class*=AppHeaderButton] {
+    font-size: 0;
+    gap: 0;
+  }
+
+  html [class*=AppHeaderNavList] [class*=IconWrapper] {
+    font-size: 1rem;
+  }
+
+  /* --------------------------------------------------------- collections */
+
+  /* Sidebar and content stack instead of sitting side by side. */
+  html [class*=CollectionContainer] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html [class*=SidebarContainer] {
+    position: initial;
+    width: initial;
+    min-width: 0;
+    max-height: none;
+  }
+
+  html [class*=CollectionMain] {
+    padding-left: 0;
+    margin-top: 20px;
+    min-width: 0;
+  }
+
+  /* Deliberately NOT width:100%. The container carries a 12px side margin, so
+   * a full-width box overflows the viewport by exactly those margins (it ran
+   * to 323px inside a 320px screen). Auto lets the margins do their job. */
+  html [class*=SearchContainer] {
+    width: auto;
+    min-width: 0;
+  }
+
+  html [class*=SearchInput] {
+    margin-top: 5px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  html [class*=ViewControls] {
+    position: initial;
+  }
+
+  /* The editor's toggle rail (Toggle i18n / Toggle preview / Sync scrolling)
+   * is a vertical column on desktop, which burns ~156px of vertical space
+   * above the form on a phone. Lay it out as a single row instead. All three
+   * are kept rather than hidden: "Toggle i18n" is how you switch locales,
+   * which matters on a multi-locale site. */
+  html [class*=EditorContainer] [class*=ViewControls] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  html [class*=CollectionTopNewButton] {
+    padding: 0px 10px !important;
+    height: auto;
+    min-height: var(--touch-target);
+  }
+
+  /* The card grid itself is handled at all widths in custom-styles.css, which
+   * replaces Decap's fixed-width flex row with an auto-filling CSS grid. Only
+   * the list-view cards need unpinning from their `flex: 0 0 335px` basis
+   * here — flex-basis beats width, which is why setting width alone left them
+   * 335px wide inside a 320px screen. */
+  html [class*=ListCard] {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  /* Cover images inherit the card's old fixed width. */
+  html [class*=CardsGrid] img,
+  html [class*=StyledImage] {
+    width: 100%;
+    max-width: 100%;
+    object-fit: cover;
+  }
+
+  /* ------------------------------------------------ button alignment */
+
+  /* Decap sizes these buttons with a fixed line-height (27px / 36px) and
+   * positions their caret at a hard-coded `top`, both of which assume the
+   * button's natural height. Raising them to the 44px touch target therefore
+   * left the label sitting high and the caret floating near the top edge.
+   * Centring with flexbox makes the height independent of line-height. */
+  html [class*=CollectionTopNewButton],
+  html [class*=StyledDropdownButton],
+  html #decap-theme-select > [role="button"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: normal;
+  }
+
+  /* Re-centre the caret Decap draws with position:absolute; top:11px. */
+  html [class*=StyledDropdownButton]::after,
+  html #decap-theme-select > [role="button"]::after {
+    top: 50%;
+    transform: translateY(-50%);
+    margin-top: 0;
+  }
+
+  /* --------------------------------------------------------- editor */
+
+  html [class*=EditorContainer],
+  html [class*=ToolbarContainer] {
+    min-width: initial;
+  }
+
+  /* Editor toolbar: three fixed sections (back link | main | meta) laid out in
+   * one nowrap row, which puts the meta section at x=314 on a 320px screen and
+   * pushes the account menu off the edge.
+   *
+   * Reflowed into two rows instead of dropping anything:
+   *   row 1  back arrow + entry status ......... account/settings menu
+   *   row 2  Publish control, Delete, View Live (wrapping as needed)
+   * `order` moves the main section below without touching the DOM. */
+  /* The toolbar is position:absolute and EditorContainer reserves room for it
+   * with a hard-coded padding-top:66px — its one-row desktop height. Once it
+   * wraps to two rows it grows past that and covers the top of the form, so
+   * it is put back into normal flow and the fixed offset dropped. */
+  html [class*=EditorContainer] > [class*=ToolbarContainer] {
+    position: static;
+    flex-wrap: wrap;
+    align-items: center;
+    height: auto;
+    min-height: 0;
+    padding: 6px 8px;
+    row-gap: 6px;
+    overflow: visible;
+  }
+
+  html [class*=EditorContainer] {
+    padding-top: 0;
+  }
+
+  html [class*=ToolbarSectionBackLink] {
+    flex: 1 1 auto;
+    order: 1;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  html [class*=ToolbarSectionMeta] {
+    flex: 0 0 auto;
+    order: 2;
+    margin-left: auto;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  html [class*=ToolbarSectionMain] {
+    flex: 1 1 100%;
+    order: 3;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    height: auto;
+    padding: 0;
+  }
+
+  html [class*=ToolbarSubSectionFirst] {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: auto;
+    height: auto;
+  }
+
+  html [class*=PublishedToolbarButton] {
+    padding: 0 8px;
+  }
+
+  html [class*=PublishedToolbarButton]::after {
+    display: none;
+  }
+
+  /* "Writing in <collection>" stays visible — it is the only thing naming the
+   * collection you are editing once the layout reflows. It sits above the
+   * status badge in its own column, so it costs no horizontal room. */
+  html [class*=BackCollection],
+  html [class*=BackStatus] {
+    font-size: .6rem;
+    line-height: 1.3;
+  }
+
+  html [class*=EditorControlBar] [class*=ToolbarContainer] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html [class*=ControlPaneContainer] {
+    padding: 0px 10px;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  html [class*=PreviewPaneContainer-ControlPaneContainer] {
+    padding: 0;
+  }
+
+  /* Stack the editor and preview vertically: form first, preview beneath it.
+   *
+   * These rules key off react-split-pane's own .Pane1 / .Pane2 classes rather
+   * than the Decap component names, because emotion composes both panes into
+   * the SAME class (…-PreviewPaneContainer-ControlPaneContainer). Matching on
+   * [class*=PreviewPaneContainer] therefore hides the editor form as well and
+   * leaves the entry screen blank. .Pane1 is the editor, .Pane2 the preview.
+   *
+   * react-split-pane writes display/position/height/flex-direction and the
+   * dragged width inline from JS, so every one of these needs !important. The
+   * whole split is taken out of its absolute, overflow:hidden box so the page
+   * scrolls as one column instead of two independently-scrolling panes. */
+  html [class*=EditorContainer],
+  html [class*=EditorContainer] > [class*=-Editor] {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  html .SplitPane.vertical {
+    position: static !important;
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  html .SplitPane.vertical > .Pane1,
+  html .SplitPane.vertical > .Pane2 {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    left: 0 !important;
+    position: relative !important;
+    overflow: visible !important;
+  }
+
+  /* Breathing room under the form so the last field is not flush against the
+   * preview divider (or the bottom of the screen when the preview is off),
+   * where a floating keyboard or browser chrome would otherwise cover it. */
+  html .SplitPane.vertical > .Pane1 {
+    padding-bottom: 40px;
+  }
+
+  /* Pane2 only exists when the preview is toggled on; when Decap removes it,
+   * the editor simply occupies the full column. */
+  html .SplitPane.vertical > .Pane2 {
+    display: block;
+    border-top: 2px solid var(--card-border);
+    margin-top: 8px;
+    padding-bottom: 40px;
+  }
+
+  /* Both states need this. Toggling the preview off does not just hide Pane2 —
+   * Decap swaps the whole SplitPane out for a NoPreviewContainer, so a rule
+   * written only against .SplitPane silently stops applying. */
+  html [class*=EditorContainer] .SplitPane.vertical,
+  html [class*=NoPreviewContainer] {
+    padding-bottom: 64px;
+  }
+
+  /* The preview renders in an iframe sized to the old pane geometry. */
+  html .SplitPane.vertical > .Pane2 iframe,
+  html #preview-pane {
+    width: 100% !important;
+    max-width: 100%;
+    min-height: 60dvh;
+    border: 0;
+  }
+
+  /* A vertical drag handle is meaningless once the panes are stacked. */
+  html .Resizer.vertical {
+    display: none;
+  }
+
+  /* The i18n row ("Writing in EN" + "Fill in from another locale") is a
+   * nowrap flex row; the second control runs past the edge at 320px. */
+  html [class*=LocaleRowWrapper] {
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Its children carry 20px block margins sized for a single wide row; once
+   * they stack that reads as a large empty gap. */
+  html [class*=LocaleRowWrapper] > *,
+  html [class*=LocaleButtonWrapper] {
+    min-width: 0;
+    max-width: 100%;
+    margin: 4px 8px 4px 0;
+  }
+
+  /* The datetime widget puts the input and its Now/Clear buttons on one
+   * nowrap row, which runs past the right edge at this width. */
+  html [class*=DateTimeControl] {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Markdown toolbar buttons wrap rather than overflow. */
+  html [class*=cms-editor] [class*=ToolbarContainer] {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 4px;
+  }
+
+  /* --------------------------------------------------------- media library */
+
+  html [class*=LibraryTitle] {
+    display: none;
+  }
+
+  html [class*=LibraryTop] {
+    overflow-x: auto;
+    height: fit-content;
+    padding-bottom: 10px;
+  }
+
+  /* --------------------------------------------------------- workflow */
+
+  /* The three-column kanban board becomes a vertical list of columns. */
+  html [class*=WorkflowContainer] [class*=columns] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  html [class*=WorkflowContainer] [class*=column] {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Column separators are drawn as vertical ::before/::after bars. */
+  html [class*=WorkflowContainer] [class*=column]::before,
+  html [class*=WorkflowContainer] [class*=column]::after {
+    display: none;
+  }
+}
+
+/* Small phones: reclaim the last of the horizontal space. */
+@media (max-width: 480px) {
+  html [class*=ControlPaneContainer] {
+    padding: 0 6px;
+  }
+
+  html [class*=DropdownList] {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+  }
+
+  html [class*=ToolbarSubSectionFirst] {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}

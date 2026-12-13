@@ -1,0 +1,32 @@
+{
+	"name": "advanced-astro-i18n",
+	"type": "module",
+	"version": "4.1.0",
+	"scripts": {
+		"dev": "concurrently -n astro,cms -c cyan,magenta --kill-others-on-fail \"astro dev\" \"decap-server\"",
+		"dev:astro": "astro dev",
+		"start": "npm run dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"astro": "astro",
+		"cms": "decap-server",
+		"create-page": "node scripts/create-page.js",
+		"setup-project": "node scripts/setup-project.js",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
+	},
+	"dependencies": {
+		"@astrojs/sitemap": "^3.7.4",
+		"astro": "^7.2.10",
+		"astro-icon": "^1.2.0",
+		"autoprefixer": "^10.5.6",
+		"less": "^4.6.7"
+	},
+	"devDependencies": {
+		"concurrently": "^10.0.5",
+		"decap-server": "^3.11.3",
+		"prettier": "^3.9.8",
+		"prettier-plugin-astro": "^1.0.1",
+		"slugify": "^1.6.9"
+	}
+}
