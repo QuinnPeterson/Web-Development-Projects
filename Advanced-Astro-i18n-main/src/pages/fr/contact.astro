@@ -24,7 +24,7 @@ const { content } = await getSiteContext(Astro.url);
 
 	<section id="cs-contact">
 		<div class="cs-container">
-			<form id="cs-form" name="Contact Form" method="post">
+			<form id="cs-form" name="Contact Form" method="post" data-form-system="contact">
 				<div class="cs-content">
 					<span class="cs-topper">{content.contact.topper}</span>
 					<h2 class="cs-title">{content.contact.title}</h2>
@@ -116,6 +116,14 @@ const { content } = await getSiteContext(Astro.url);
 			</div>
 		</div>
 	</section>
+	<script>
+			// Shared form system: honeypot, "I'm not a robot" check, JSON submit, and status messages.
+			// The Worker URL comes from PUBLIC_FORM_ENDPOINT in .env (e.g. https://yourdomain.com/api).
+			import { initFormSystem } from "../../../form-system/client/form-system.js";
+			import "../../../form-system/client/form-system.css";
+
+			initFormSystem({ base: import.meta.env.PUBLIC_FORM_ENDPOINT || "/api" });
+		</script>
 </BaseLayout>
 
 <style lang="less">

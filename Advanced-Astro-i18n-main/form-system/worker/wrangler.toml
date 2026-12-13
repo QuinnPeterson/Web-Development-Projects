@@ -1,0 +1,26 @@
+# Form System Worker: copy this folder into each project, then edit the values below.
+name = "form-system"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Email sender, recipients, and brand are in worker/src/email-settings.js.
+# Secret (keeps it out of the repo):
+#   npx wrangler secret put CAPTCHA_SECRET      (any long random string, e.g. 48+ chars)
+
+[vars]
+# Comma-separated sites allowed to call the Worker from a browser.
+ALLOWED_ORIGINS = "https://yourdomain.com,http://localhost:4321"
+
+# Email sending binding (Cloudflare Email Service).
+[[send_email]]
+name = "SEND_EMAIL"
+
+# Optional: block reuse of a solved captcha token. Create the namespace with
+#   npx wrangler kv namespace create CAPTCHA_KV
+# then uncomment and paste the id.
+# [[kv_namespaces]]
+# binding = "CAPTCHA_KV"
+# id = "YOUR_KV_NAMESPACE_ID"
+
+# Optional: serve the Worker on your site's /api path so no CORS setup is needed.
+# routes = [{ pattern = "yourdomain.com/api/*", zone_name = "yourdomain.com" }]

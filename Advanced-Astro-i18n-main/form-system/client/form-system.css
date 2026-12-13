@@ -1,0 +1,244 @@
+/*
+ * Form System: styles
+ *
+ * Works with any form that has data-form-system. Colors come from CSS variables
+ * so each project can theme it by overriding the --fs-* values on :root.
+ * Dark mode applies when the OS prefers it OR when the page has body.dark-mode / [data-theme="dark"].
+ */
+
+:root {
+	--fs-accent: var(--primary, #4f46e5);
+	--fs-accent-text: #ffffff;
+	--fs-text: #1f2430;
+	--fs-muted: #5b6272;
+	--fs-border: #cfd3dc;
+	--fs-surface: #ffffff;
+	--fs-focus: rgba(79, 70, 229, 0.35);
+	--fs-success: #15803d;
+	--fs-success-bg: #dcfce7;
+	--fs-error: #b91c1c;
+	--fs-error-bg: #fee2e2;
+	--fs-radius: 10px;
+	--fs-font: inherit;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--fs-text: #e6e8ee;
+		--fs-muted: #9aa3b5;
+		--fs-border: #3a4150;
+		--fs-surface: #161a22;
+		--fs-focus: rgba(129, 140, 248, 0.4);
+		--fs-success: #86efac;
+		--fs-success-bg: rgba(34, 197, 94, 0.15);
+		--fs-error: #fca5a5;
+		--fs-error-bg: rgba(239, 68, 68, 0.15);
+	}
+}
+
+body.dark-mode,
+[data-theme="dark"] {
+	--fs-text: #e6e8ee;
+	--fs-muted: #9aa3b5;
+	--fs-border: #3a4150;
+	--fs-surface: #161a22;
+	--fs-focus: rgba(129, 140, 248, 0.4);
+	--fs-success: #86efac;
+	--fs-success-bg: rgba(34, 197, 94, 0.15);
+	--fs-error: #fca5a5;
+	--fs-error-bg: rgba(239, 68, 68, 0.15);
+}
+
+/* Honeypot: off-screen and out of the tab order */
+.fs-hp {
+	position: absolute !important;
+	left: -10000px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
+
+/* ---------- Verification widget ---------- */
+
+.fs-captcha-wrap {
+	grid-column: 1 / -1;
+	width: 100%;
+	margin: 0.25rem 0 1.25rem;
+}
+
+.fs-captcha {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.85rem 1rem;
+	border: 1px solid var(--fs-border);
+	border-radius: var(--fs-radius);
+	background: var(--fs-surface);
+	color: var(--fs-text);
+	font-family: var(--fs-font);
+	font-size: 0.95rem;
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+.fs-captcha-box {
+	position: relative;
+	flex: none;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 2px solid var(--fs-border);
+	border-radius: 6px;
+	background: transparent;
+	cursor: pointer;
+	transition: border-color 0.2s, background-color 0.2s;
+}
+
+.fs-captcha-box:hover:not(:disabled),
+.fs-captcha-box:focus-visible {
+	border-color: var(--fs-accent);
+	outline: none;
+	box-shadow: 0 0 0 4px var(--fs-focus);
+}
+
+.fs-captcha-spinner {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 16px;
+	height: 16px;
+	border: 2px solid var(--fs-accent);
+	border-right-color: transparent;
+	border-radius: 50%;
+	opacity: 0;
+}
+
+.fs-captcha-check {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	opacity: 0;
+	transform: scale(0.6);
+	transition: opacity 0.2s, transform 0.2s;
+}
+
+.fs-captcha-check svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: var(--fs-success);
+	stroke-width: 3;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-dasharray: 30;
+	stroke-dashoffset: 30;
+	transition: stroke-dashoffset 0.35s ease 0.05s;
+}
+
+.fs-captcha[data-state="checking"] .fs-captcha-spinner {
+	opacity: 1;
+	animation: fs-spin 0.7s linear infinite;
+}
+
+.fs-captcha[data-state="verified"] .fs-captcha-box {
+	border-color: var(--fs-success);
+	background: var(--fs-success-bg);
+}
+
+.fs-captcha[data-state="verified"] .fs-captcha-check {
+	opacity: 1;
+	transform: scale(1);
+}
+
+.fs-captcha[data-state="verified"] .fs-captcha-check svg {
+	stroke-dashoffset: 0;
+}
+
+.fs-captcha-label {
+	font-weight: 500;
+	flex: 1 1 auto;
+}
+
+.fs-captcha-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.72rem;
+	color: var(--fs-muted);
+	white-space: nowrap;
+}
+
+.fs-captcha-brand svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linejoin: round;
+}
+
+.fs-captcha-error {
+	flex-basis: 100%;
+	font-size: 0.85rem;
+	color: var(--fs-error);
+}
+
+.fs-captcha-error:empty {
+	display: none;
+}
+
+@keyframes fs-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* ---------- Status message ---------- */
+
+.fs-status {
+	margin: 1rem 0 0;
+	padding: 0;
+	font-size: 0.95rem;
+	line-height: 1.5;
+	border-radius: var(--fs-radius);
+}
+
+.fs-status:empty {
+	display: none;
+}
+
+.fs-status[data-type="success"],
+.fs-status[data-type="error"] {
+	padding: 0.85rem 1rem;
+}
+
+.fs-status[data-type="success"] {
+	color: var(--fs-success);
+	background: var(--fs-success-bg);
+}
+
+.fs-status[data-type="error"] {
+	color: var(--fs-error);
+	background: var(--fs-error-bg);
+}
+
+/* ---------- Responsive tweaks ---------- */
+
+@media (max-width: 480px) {
+	.fs-captcha-brand {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fs-captcha-spinner {
+		animation-duration: 2s;
+	}
+	.fs-captcha-check,
+	.fs-captcha-check svg,
+	.fs-captcha-box {
+		transition: none;
+	}
+}
